@@ -215,26 +215,7 @@ with st.sidebar:
         c4.metric("AD Coverage", f"{metrics_data['applicability_domain']['test_coverage_pct']}%")
         st.caption(rf"Y-Randomization $cR_p^2$ = **{metrics_data['y_randomization']['cRp2']}** (> 0.50 Pass)")
     st.divider()
-    st.markdown("#### 📞 Contact Details")
-    if PROF_PHOTO_B64:
-        st.markdown(
-            f'<div style="text-align:center; margin-bottom:8px;">'
-            f'<img src="data:image/jpeg;base64,{PROF_PHOTO_B64}" style="width:92px; height:92px; border-radius:50%; object-fit:cover; border:2px solid #1e3a8a;" />'
-            f"</div>",
-            unsafe_allow_html=True,
-        )
-    st.markdown(
-        "\n".join(
-            [
-                "**Dr. Om Silakari**  ",
-                "*Professor*  ",
-                "Department of Pharmaceutical Sciences and Drug Research,  ",
-                "Punjabi University, Patiala, Punjab, India  ",
-                "📧 `mmlpup73@gmail.com`  ",
-                "📧 `omsilakari@gmail.com`",
-            ]
-        )
-    )
+    st.caption(f"**{CREDIT_LINE}**")
 
 # Institutional Masthead with Both Official Logos
 pu_img_html = (
@@ -257,9 +238,6 @@ st.markdown(
                 </div>
                 <div style="font-size:0.9rem; color:#475569; margin-top:4px;">
                     Hybrid Fine-Tuned ChemBERTa-2 Chemical Language Model &amp; Applicability Domain Tool for Screening New Chemical Entities
-                </div>
-                <div style="display:inline-block; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; font-size:0.83rem; font-weight:700; padding:5px 14px; border-radius:999px; margin-top:8px;">
-                    {CREDIT_LINE}
                 </div>
             </div>
             <div style="flex:0 0 auto;">{mml_img_html}</div>
@@ -654,17 +632,3 @@ with tab_contact:
         """,
         unsafe_allow_html=True,
     )
-
-# Persistent Contact & Attribution Footer across all views
-st.markdown(
-    f"""
-    <div style="margin-top:2.2rem; padding:16px 22px; background:#0f172a; color:#f8fafc; border-radius:10px; text-align:center; font-size:0.85rem; line-height:1.6;">
-        <div style="font-weight:700; font-size:0.92rem;">{APP_NAME} &mdash; {CREDIT_LINE}</div>
-        <div style="color:#cbd5e1; margin-top:4px;">
-            Contact: <strong>Dr. Om Silakari</strong>, Professor, Department of Pharmaceutical Sciences and Drug Research, Punjabi University, Patiala, Punjab, India |
-            Email ID: <a href="mailto:mmlpup73@gmail.com" style="color:#93c5fd;">mmlpup73@gmail.com</a> / <a href="mailto:omsilakari@gmail.com" style="color:#93c5fd;">omsilakari@gmail.com</a>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)

@@ -174,17 +174,7 @@ class StandaloneEGFRApp(tk.Tk):
             font=("Segoe UI", 9, "italic"),
             fg="#475569",
             bg="#ffffff",
-        ).pack(anchor="center", pady=(1, 3))
-
-        tk.Label(
-            center,
-            text=CREDIT_TEXT,
-            font=("Segoe UI", 9, "bold"),
-            fg="#1e3a8a",
-            bg="#eff6ff",
-            padx=12,
-            pady=3,
-        ).pack(anchor="center")
+        ).pack(anchor="center", pady=(3, 2))
 
     def _build_footer(self) -> None:
         footer = tk.Frame(self, bg="#0f172a", padx=14, pady=6)
@@ -201,7 +191,7 @@ class StandaloneEGFRApp(tk.Tk):
 
         tk.Label(
             footer,
-            text=CONTACT_SUMMARY,
+            text=CREDIT_TEXT,
             font=("Segoe UI", 8),
             fg="#e2e8f0",
             bg="#0f172a",
