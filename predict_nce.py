@@ -1,13 +1,14 @@
 """
-Standalone CLI predictor for screening New Chemical Entities (NCEs) for
-EGFR C797S Activity (Active=1 / Inactive=0) and OECD Applicability Domain (AD).
+Standalone CLI Predictor: EGFR L858R/T790M/C797S-Pred
+Screens New Chemical Entities for EGFR L858R/T790M/C797S Activity (Active=1 / Inactive=0)
+and OECD Applicability Domain (AD).
 
 Usage examples:
   Single SMILES:
     python predict_nce.py --smiles "CP(=O)(C)c1ccccc1Nc1nc(Nc2ccc(N3CCN(C)CC3)cc2OC)ncc1Cl"
 
   Batch CSV screening:
-    python predict_nce.py --csv sample_nce_input.csv --out nce_predictions_with_AD.csv
+    python predict_nce.py --csv sample_nce_input.csv --out predictions_with_AD.csv
 """
 from __future__ import annotations
 
@@ -25,10 +26,12 @@ from src.predictor import EGFRC797SPredictor
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Predict EGFR C797S Activity and Applicability Domain for NCEs.")
-    parser.add_argument("--smiles", type=str, default=None, help="Single NCE SMILES string to evaluate.")
+    parser = argparse.ArgumentParser(
+        description="EGFR L858R/T790M/C797S-Pred: Predict Activity and Applicability Domain for New Chemical Entities."
+    )
+    parser.add_argument("--smiles", type=str, default=None, help="Single New Chemical Entity SMILES string.")
     parser.add_argument("--csv", type=str, default=None, help="Input CSV file containing a 'SMILES' column.")
-    parser.add_argument("--out", type=str, default="nce_predictions_with_AD.csv", help="Output CSV path for batch mode.")
+    parser.add_argument("--out", type=str, default="New_Chemical_Entities_Predictions_with_AD.csv", help="Output CSV path.")
     args = parser.parse_args()
 
     if not args.smiles and not args.csv:
@@ -43,7 +46,7 @@ def main() -> None:
             print(f"[ERROR] {res.get('error')}")
             sys.exit(1)
         ad = res["applicability_domain"]
-        print("\n================ EGFR C797S NCE PREDICTION ================")
+        print("\n=========== EGFR L858R/T790M/C797S-Pred REPORT ===========")
         print(f"Input SMILES      : {res['input_smiles']}")
         print(f"Canonical SMILES  : {res['canonical_smiles']}")
         print(f"Prediction        : {res['prediction_text']} (Class = {res['predicted_label']})")
@@ -68,7 +71,7 @@ def main() -> None:
         for idx, row in df_in.iterrows():
             s_val = str(row[smi_col]).strip()
             if s_val and s_val.lower() != "nan":
-                cid = str(row[id_col]).strip() if id_col else f"NCE-{idx+1}"
+                cid = str(row[id_col]).strip() if id_col else f"Compound-{idx+1}"
                 items.append({"id": cid, "smiles": s_val})
 
         results = predictor.predict_batch(items)
@@ -76,7 +79,7 @@ def main() -> None:
         df_out.to_csv(args.out, index=False)
         n_act = int((df_out["Predicted_Class"] == 1).sum())
         n_ad = int((df_out["In_AD"] == True).sum())
-        print(f"Screened {len(df_out)} NCEs -> {n_act} Active | {n_ad} Inside Applicability Domain.")
+        print(f"Screened {len(df_out)} New Chemical Entities -> {n_act} Active | {n_ad} Inside Applicability Domain.")
         print(f"Saved enriched results to: {args.out}")
 
 

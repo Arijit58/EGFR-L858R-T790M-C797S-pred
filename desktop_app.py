@@ -1,6 +1,7 @@
 """
-Standalone Native Windows Desktop GUI Tool for EGFR C797S NCE Activity &
-OECD Applicability Domain Prediction.
+Standalone Native Windows Desktop GUI Application: EGFR L858R/T790M/C797S-Pred
+Predicts Inhibitory Activity (Active vs. Inactive) and OECD Applicability Domain
+for New Chemical Entities.
 
 Developed by: Mr. Arijit Bhattacharya and Dr. Om Silakari,
 Department of Pharmaceutical Sciences and Drug Research,
@@ -31,24 +32,31 @@ if str(ROOT_DIR) not in sys.path:
 from src.chemistry import render_mol_png_bytes
 from src.predictor import EGFRC797SPredictor
 
+APP_NAME = "EGFR L858R/T790M/C797S-Pred"
+
 CREDIT_TEXT = (
     "Developed by: Mr. Arijit Bhattacharya and Dr. Om Silakari, "
     "Department of Pharmaceutical Sciences and Drug Research, "
     "Punjabi University, Patiala, Punjab, India"
 )
 
+CONTACT_SUMMARY = (
+    "Contact: Dr. Om Silakari, Professor, Department of Pharmaceutical Sciences and Drug Research, "
+    "Punjabi University, Patiala, Punjab, India | Email ID: mmlpup73@gmail.com / omsilakari@gmail.com"
+)
+
 PRESETS: Dict[str, str] = {
-    "1. Brigatinib-like P(=O)Me2 NCE [Active | Inside AD]": "CP(=O)(C)c1ccccc1Nc1nc(Nc2cc(C)c(N3CCC(N4CCN(C)CC4)CC3)cc2OC)ncc1Br",
+    "1. Brigatinib-like P(=O)Me2 Derivative [Active | Inside AD]": "CP(=O)(C)c1ccccc1Nc1nc(Nc2cc(C)c(N3CCC(N4CCN(C)CC4)CC3)cc2OC)ncc1Br",
     "2. N-SO2Et Indole Rescue Cliff [Active | Inside AD]": "C=CC(=O)Nc1cc(Nc2nccc(-c3cn(S(=O)(=O)CC)c4ccccc34)n2)cc2cnn(CCN(C)C)c12",
     "3. N-Me Indole Acrylamide Cliff [Inactive | Inside AD]": "C=CC(=O)Nc1cc(Nc2nccc(-c3cn(C)c4ccccc34)n2)cc2cnn(CCN(C)C)c12",
     "4. Chiral [C@H] Enantiomer [Active | Inside AD]": "C([C@H](C)NCc1c(nn(c1)c1nc(ncc1)Nc1c(cc(c(c1)C)N1CC[C@H](CC1)N1CCN(CC1)C)OC)c1ccccc1)O",
     "5. Chiral [C@@H] Enantiomer [Inactive | Inside AD]": "C([C@@H](C)NCc1c(nn(c1)c1nc(ncc1)Nc1c(cc(c(c1)C)N1CC[C@H](CC1)N1CCN(CC1)C)OC)c1ccccc1)O",
-    "6. Sulfonamide-Aminothiazole NCE [Active | Inside AD]": "CCS(=O)(=O)Nc1nc(-c2ccc(F)cc2)c(-c2ccnc(Nc3ccc4n(CCN(C)C)ccc4c3)n2)s1",
+    "6. Sulfonamide-Aminothiazole Derivative [Active | Inside AD]": "CCS(=O)(=O)Nc1nc(-c2ccc(F)cc2)c(-c2ccnc(Nc3ccc4n(CCN(C)C)ccc4c3)n2)s1",
     "7. Unrelated Steroid-like Scaffold [Outside AD Demo]": "CC12CCC3C(C1CCC2O)CCC4=CC(=O)CCC34C",
 }
 
 
-def make_ad_plot_pil(pred_obj: EGFRC797SPredictor, nce_cos: float, width_px: int = 440, height_px: int = 230) -> Image.Image:
+def make_ad_plot_pil(pred_obj: EGFRC797SPredictor, query_cos: float, width_px: int = 440, height_px: int = 230) -> Image.Image:
     dpi = 100
     fig, ax = plt.subplots(figsize=(width_px / dpi, height_px / dpi), dpi=dpi)
     tr_sims = pred_obj.train_top5_sims
@@ -61,15 +69,15 @@ def make_ad_plot_pil(pred_obj: EGFRC797SPredictor, nce_cos: float, width_px: int
     ax.hist(tr_sims, bins=20, density=True, color="#64748b", alpha=0.38, edgecolor="white")
     ax.axvline(strict_cut, color="#dc2626", linestyle="--", lw=1.5, label=f"Cutoff ({strict_cut:.3f})")
 
-    x_nce = float(np.clip(nce_cos, 0.42, 1.0))
-    ax.axvline(x_nce, color="#3730a3", lw=2.2)
-    ax.scatter([x_nce], [4.2], color="#4f46e5", edgecolors="white", s=130, zorder=6, marker="*", label=f"NCE ({nce_cos:.3f})")
+    x_val = float(np.clip(query_cos, 0.42, 1.0))
+    ax.axvline(x_val, color="#3730a3", lw=2.2)
+    ax.scatter([x_val], [4.2], color="#4f46e5", edgecolors="white", s=130, zorder=6, marker="*", label=f"New Chemical Entity ({query_cos:.3f})")
 
-    ax.set_xlim(max(0.45, min(float(tr_sims.min()) - 0.08, x_nce - 0.05)), 1.01)
+    ax.set_xlim(max(0.45, min(float(tr_sims.min()) - 0.08, x_val - 0.05)), 1.01)
     ax.set_xlabel("ChemBERTa-2 Top-5 Cosine Similarity", fontsize=8)
     ax.set_title("OECD Applicability Domain Position", fontsize=9, fontweight="bold")
     ax.tick_params(labelsize=7.5)
-    ax.legend(loc="upper left", fontsize=6.8, frameon=True)
+    ax.legend(loc="upper left", fontsize=6.5, frameon=True)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     fig.tight_layout()
@@ -84,9 +92,9 @@ def make_ad_plot_pil(pred_obj: EGFRC797SPredictor, nce_cos: float, width_px: int
 class StandaloneEGFRApp(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
-        self.title("EGFR-C797S NCE Predictor v1.0 | Molecular Modeling Lab, Punjabi University, Patiala")
-        self.geometry("1360x840")
-        self.minsize(1120, 720)
+        self.title(f"{APP_NAME} | Molecular Modeling Lab, Punjabi University, Patiala")
+        self.geometry("1380x850")
+        self.minsize(1140, 730)
         self.configure(bg="#f1f5f9")
 
         ico_path = ROOT_DIR / "assets" / "mml_icon.ico"
@@ -106,7 +114,6 @@ class StandaloneEGFRApp(tk.Tk):
         self._build_footer()
         self._build_notebook()
 
-        # Load model asynchronously so window opens instantaneously
         threading.Thread(target=self._init_model_bg, daemon=True).start()
 
     def _setup_styles(self) -> None:
@@ -116,7 +123,7 @@ class StandaloneEGFRApp(tk.Tk):
         except Exception:
             pass
         style.configure("TNotebook", background="#f1f5f9", borderwidth=0)
-        style.configure("TNotebook.Tab", font=("Segoe UI", 10, "bold"), padding=(16, 8))
+        style.configure("TNotebook.Tab", font=("Segoe UI", 9, "bold"), padding=(14, 8))
         style.map("TNotebook.Tab", background=[("selected", "#1e3a8a")], foreground=[("selected", "white")])
         style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"), background="#e2e8f0", foreground="#0f172a")
         style.configure("Treeview", font=("Segoe UI", 9), rowheight=26)
@@ -142,31 +149,28 @@ class StandaloneEGFRApp(tk.Tk):
         inner = tk.Frame(header, bg="#ffffff", padx=16, pady=8)
         inner.pack(fill=tk.X)
 
-        # Left Logo: Punjabi University, Patiala
         pu_photo = self._load_logo("punjabi_university_logo.png", target_h=68)
         if pu_photo is not None:
             tk.Label(inner, image=pu_photo, bg="#ffffff").pack(side=tk.LEFT, padx=(0, 16))
 
-        # Right Logo: MML Molecular Modeling Lab
         mml_photo = self._load_logo("mml_logo.png", target_h=78)
         if mml_photo is not None:
             tk.Label(inner, image=mml_photo, bg="#ffffff").pack(side=tk.RIGHT, padx=(16, 0))
 
-        # Center Institutional Title & Author Credits
         center = tk.Frame(inner, bg="#ffffff")
         center.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
         tk.Label(
             center,
-            text="EGFR-C797S NCE Activity & Applicability Domain Predictor",
-            font=("Segoe UI", 15, "bold"),
+            text=APP_NAME,
+            font=("Segoe UI", 16, "bold"),
             fg="#0f172a",
             bg="#ffffff",
         ).pack(anchor="center")
 
         tk.Label(
             center,
-            text="Hybrid Fine-Tuned ChemBERTa-2 Chemical Language Model & Chirality-Aware QSAR Virtual Screening Suite",
+            text="Hybrid Fine-Tuned ChemBERTa-2 Chemical Language Model & Applicability Domain Tool for Screening New Chemical Entities",
             font=("Segoe UI", 9, "italic"),
             fg="#475569",
             bg="#ffffff",
@@ -186,7 +190,7 @@ class StandaloneEGFRApp(tk.Tk):
         footer = tk.Frame(self, bg="#0f172a", padx=14, pady=6)
         footer.pack(side=tk.BOTTOM, fill=tk.X)
 
-        self.status_var = tk.StringVar(value="⏳ Initializing ChemBERTa-2 LLM & Applicability Domain Engine on CPU...")
+        self.status_var = tk.StringVar(value=f"⏳ Initializing {APP_NAME} Engine on CPU...")
         tk.Label(
             footer,
             textvariable=self.status_var,
@@ -197,7 +201,7 @@ class StandaloneEGFRApp(tk.Tk):
 
         tk.Label(
             footer,
-            text=CREDIT_TEXT,
+            text=CONTACT_SUMMARY,
             font=("Segoe UI", 8),
             fg="#e2e8f0",
             bg="#0f172a",
@@ -210,32 +214,35 @@ class StandaloneEGFRApp(tk.Tk):
         self.tab_single = tk.Frame(self.nb, bg="#f8fafc")
         self.tab_batch = tk.Frame(self.nb, bg="#f8fafc")
         self.tab_val = tk.Frame(self.nb, bg="#f8fafc")
+        self.tab_contact = tk.Frame(self.nb, bg="#f8fafc")
 
-        self.nb.add(self.tab_single, text="  1. Single NCE Prediction & Applicability Domain  ")
-        self.nb.add(self.tab_batch, text="  2. Batch CSV Virtual Screening (Active/Inactive + AD)  ")
+        self.nb.add(self.tab_single, text="  1. Single New Chemical Entity Prediction & AD  ")
+        self.nb.add(self.tab_batch, text="  2. Batch Screening of New Chemical Entities (CSV)  ")
         self.nb.add(self.tab_val, text="  3. Internal & External Validation Report  ")
+        self.nb.add(self.tab_contact, text="  4. Contact Details  ")
 
         self._build_single_tab()
         self._build_batch_tab()
         self._build_val_tab()
+        self._build_contact_tab()
 
     # ------------------------------------------------------------------
-    # TAB 1: SINGLE NCE PREDICTION
+    # TAB 1: SINGLE NEW CHEMICAL ENTITY PREDICTION
     # ------------------------------------------------------------------
     def _build_single_tab(self) -> None:
-        left = tk.Frame(self.tab_single, bg="#ffffff", width=410, padx=14, pady=12, highlightthickness=1, highlightbackground="#cbd5e1")
+        left = tk.Frame(self.tab_single, bg="#ffffff", width=415, padx=14, pady=12, highlightthickness=1, highlightbackground="#cbd5e1")
         left.pack(side=tk.LEFT, fill=tk.Y, padx=(8, 6), pady=8)
         left.pack_propagate(False)
 
-        tk.Label(left, text="Input New Chemical Entity (NCE)", font=("Segoe UI", 11, "bold"), bg="#ffffff", fg="#0f172a").pack(anchor="w")
-        tk.Label(left, text="Load Benchmark / Activity-Cliff / AD Preset:", font=("Segoe UI", 8, "bold"), bg="#ffffff", fg="#475569").pack(anchor="w", pady=(8, 2))
+        tk.Label(left, text="Input New Chemical Entity Structure", font=("Segoe UI", 11, "bold"), bg="#ffffff", fg="#0f172a").pack(anchor="w")
+        tk.Label(left, text="Load Benchmark New Chemical Entity Preset:", font=("Segoe UI", 8, "bold"), bg="#ffffff", fg="#475569").pack(anchor="w", pady=(8, 2))
 
         self.preset_var = tk.StringVar(value=list(PRESETS.keys())[0])
         preset_cb = ttk.Combobox(left, textvariable=self.preset_var, values=list(PRESETS.keys()), state="readonly", font=("Segoe UI", 9))
         preset_cb.pack(fill=tk.X, pady=(0, 8))
         preset_cb.bind("<<ComboboxSelected>>", self._on_preset_change)
 
-        tk.Label(left, text="NCE SMILES String (Isomeric SMILES @/@@ Supported):", font=("Segoe UI", 8, "bold"), bg="#ffffff", fg="#475569").pack(anchor="w")
+        tk.Label(left, text="New Chemical Entity SMILES String (Isomeric @/@@ Supported):", font=("Segoe UI", 8, "bold"), bg="#ffffff", fg="#475569").pack(anchor="w")
         self.smiles_txt = tk.Text(left, height=4, font=("Consolas", 9), wrap=tk.CHAR, bd=1, relief=tk.SOLID)
         self.smiles_txt.pack(fill=tk.X, pady=(2, 8))
         self.smiles_txt.insert("1.0", list(PRESETS.values())[0])
@@ -264,7 +271,7 @@ class StandaloneEGFRApp(tk.Tk):
             command=lambda: self.smiles_txt.delete("1.0", tk.END)
         ).pack(side=tk.LEFT)
         tk.Button(
-            exp_row, text="Save NCE Report (.txt)", font=("Segoe UI", 8, "bold"), bg="#e0e7ff", fg="#1e3a8a", relief=tk.FLAT, padx=10, pady=4,
+            exp_row, text="Save Prediction Report (.txt)", font=("Segoe UI", 8, "bold"), bg="#e0e7ff", fg="#1e3a8a", relief=tk.FLAT, padx=10, pady=4,
             command=self.export_single_report
         ).pack(side=tk.RIGHT)
 
@@ -280,15 +287,13 @@ class StandaloneEGFRApp(tk.Tk):
         self.consensus_tree.column("Cut", width=55, anchor="center")
         self.consensus_tree.pack(fill=tk.X)
 
-        tk.Label(left, text="Physicochemical & Drug-Likeness Profile", font=("Segoe UI", 9, "bold"), bg="#ffffff", fg="#0f172a").pack(anchor="w", pady=(10, 4))
+        tk.Label(left, text="New Chemical Entity Drug-Likeness Profile", font=("Segoe UI", 9, "bold"), bg="#ffffff", fg="#0f172a").pack(anchor="w", pady=(10, 4))
         self.phys_lbl = tk.Label(left, text="--", font=("Consolas", 8), bg="#f8fafc", fg="#1e293b", justify=tk.LEFT, anchor="nw", padx=8, pady=8, relief=tk.SOLID, bd=1)
         self.phys_lbl.pack(fill=tk.BOTH, expand=True)
 
-        # Right Results Panel
         right = tk.Frame(self.tab_single, bg="#f8fafc")
         right.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(4, 8), pady=8)
 
-        # Top Verdict & AD Banners
         banners = tk.Frame(right, bg="#f8fafc")
         banners.pack(fill=tk.X)
 
@@ -296,7 +301,7 @@ class StandaloneEGFRApp(tk.Tk):
         self.verdict_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 6))
         self.verdict_title = tk.Label(self.verdict_frame, text="READY TO SCREEN", font=("Segoe UI", 14, "bold"), bg="#ecfdf5", fg="#065f46")
         self.verdict_title.pack(anchor="w")
-        self.verdict_sub = tk.Label(self.verdict_frame, text="Enter SMILES and click Predict", font=("Segoe UI", 9, "bold"), bg="#ecfdf5", fg="#047857")
+        self.verdict_sub = tk.Label(self.verdict_frame, text="Enter New Chemical Entity SMILES and click Predict", font=("Segoe UI", 9, "bold"), bg="#ecfdf5", fg="#047857")
         self.verdict_sub.pack(anchor="w")
 
         self.ad_frame = tk.Frame(banners, bg="#f0fdf4", padx=14, pady=10, highlightthickness=2, highlightbackground="#86efac")
@@ -306,7 +311,6 @@ class StandaloneEGFRApp(tk.Tk):
         self.ad_sub = tk.Label(self.ad_frame, text="Cosine Sim: -- | Z-Distance: -- | Tanimoto: --", font=("Segoe UI", 8, "bold"), bg="#f0fdf4", fg="#166534")
         self.ad_sub.pack(anchor="w")
 
-        # Visual Cards Row (Explainability PNG + Structure PNG)
         vis_row = tk.Frame(right, bg="#f8fafc")
         vis_row.pack(fill=tk.BOTH, expand=True, pady=(8, 6))
 
@@ -318,16 +322,15 @@ class StandaloneEGFRApp(tk.Tk):
 
         c_str = tk.Frame(vis_row, bg="#ffffff", padx=8, pady=6, highlightthickness=1, highlightbackground="#cbd5e1")
         c_str.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(5, 0))
-        tk.Label(c_str, text="Standardized 2D Structure & Live Applicability Domain Plot", font=("Segoe UI", 8, "bold"), bg="#ffffff", fg="#334155").pack()
+        tk.Label(c_str, text="Live Applicability Domain Position of Queried New Chemical Entity", font=("Segoe UI", 8, "bold"), bg="#ffffff", fg="#334155").pack()
         self.ad_plot_lbl = tk.Label(c_str, bg="#ffffff")
         self.ad_plot_lbl.pack(fill=tk.BOTH, expand=True)
 
-        # Bottom Nearest Analogs Strip
         analog_box = tk.Frame(right, bg="#ffffff", padx=12, pady=8, highlightthickness=1, highlightbackground="#cbd5e1")
         analog_box.pack(fill=tk.X)
         self.analog_lbl = tk.Label(
             analog_box,
-            text="Closest Experimental Analogs in EGFR C797S Training Set: --",
+            text="Closest Experimental Analogs in Training Set: --",
             font=("Segoe UI", 8, "bold"),
             bg="#ffffff",
             fg="#1e293b",
@@ -336,20 +339,20 @@ class StandaloneEGFRApp(tk.Tk):
         self.analog_lbl.pack(anchor="w")
 
     # ------------------------------------------------------------------
-    # TAB 2: BATCH CSV VIRTUAL SCREENING
+    # TAB 2: BATCH CSV VIRTUAL SCREENING OF NEW CHEMICAL ENTITIES
     # ------------------------------------------------------------------
     def _build_batch_tab(self) -> None:
         top_bar = tk.Frame(self.tab_batch, bg="#ffffff", padx=14, pady=10, highlightthickness=1, highlightbackground="#cbd5e1")
         top_bar.pack(fill=tk.X, padx=10, pady=8)
 
         tk.Button(
-            top_bar, text="📂 Browse & Screen CSV Library...", font=("Segoe UI", 9, "bold"),
+            top_bar, text="📂 Browse & Screen CSV of New Chemical Entities...", font=("Segoe UI", 9, "bold"),
             bg="#1e3a8a", fg="white", relief=tk.FLAT, padx=14, pady=6, cursor="hand2",
             command=self.run_csv_file_dialog
         ).pack(side=tk.LEFT, padx=(0, 8))
 
         tk.Button(
-            top_bar, text="🧪 Load & Screen Sample 8-NCE Library", font=("Segoe UI", 9, "bold"),
+            top_bar, text="🧪 Load & Screen Sample New Chemical Entities", font=("Segoe UI", 9, "bold"),
             bg="#059669", fg="white", relief=tk.FLAT, padx=14, pady=6, cursor="hand2",
             command=self.run_sample_batch
         ).pack(side=tk.LEFT, padx=(0, 8))
@@ -373,7 +376,7 @@ class StandaloneEGFRApp(tk.Tk):
         )
         self.batch_tree = ttk.Treeview(table_frame, columns=cols, show="headings")
         headers = {
-            "ID": ("Compound ID", 150),
+            "ID": ("Compound ID", 155),
             "Prediction": ("Prediction", 80),
             "Probability_Active": ("P(Active)", 75),
             "ChemBERTa_LLM_Score": ("LLM Prob", 75),
@@ -457,6 +460,98 @@ class StandaloneEGFRApp(tk.Tk):
         self._show_validation_figure()
 
     # ------------------------------------------------------------------
+    # TAB 4: CONTACT DETAILS
+    # ------------------------------------------------------------------
+    def _build_contact_tab(self) -> None:
+        outer = tk.Frame(self.tab_contact, bg="#f8fafc", padx=40, pady=30)
+        outer.pack(fill=tk.BOTH, expand=True)
+
+        card = tk.Frame(outer, bg="#ffffff", padx=36, pady=30, highlightthickness=2, highlightbackground="#1e3a8a")
+        card.pack(fill=tk.X, anchor="n")
+
+        top_row = tk.Frame(card, bg="#ffffff")
+        top_row.pack(fill=tk.X)
+
+        prof_path = ROOT_DIR / "assets" / "dr_om_silakari.jpg"
+        if prof_path.exists():
+            im_p = Image.open(prof_path).convert("RGB").resize((190, 190), Image.Resampling.LANCZOS)
+            ph_p = ImageTk.PhotoImage(im_p)
+            self._img_refs["prof_photo"] = ph_p
+            photo_frame = tk.Frame(top_row, bg="#1e3a8a", padx=3, pady=3)
+            photo_frame.pack(side=tk.LEFT, padx=(0, 28))
+            tk.Label(photo_frame, image=ph_p, bg="#ffffff").pack()
+
+        info = tk.Frame(top_row, bg="#ffffff")
+        info.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        tk.Label(
+            info,
+            text="PRINCIPAL INVESTIGATOR & CORRESPONDING CONTACT",
+            font=("Segoe UI", 9, "bold"),
+            fg="#4f46e5",
+            bg="#ffffff",
+        ).pack(anchor="w")
+
+        tk.Label(
+            info,
+            text="Dr. Om Silakari",
+            font=("Segoe UI", 20, "bold"),
+            fg="#0f172a",
+            bg="#ffffff",
+        ).pack(anchor="w", pady=(4, 2))
+
+        tk.Label(
+            info,
+            text="Professor",
+            font=("Segoe UI", 13, "bold"),
+            fg="#1e3a8a",
+            bg="#ffffff",
+        ).pack(anchor="w", pady=(0, 6))
+
+        tk.Label(
+            info,
+            text=(
+                "Department of Pharmaceutical Sciences and Drug Research,\n"
+                "Punjabi University, Patiala, Punjab, India"
+            ),
+            font=("Segoe UI", 11),
+            fg="#334155",
+            bg="#ffffff",
+            justify=tk.LEFT,
+        ).pack(anchor="w", pady=(0, 12))
+
+        email_box = tk.Frame(info, bg="#eff6ff", padx=14, pady=8, highlightthickness=1, highlightbackground="#bfdbfe")
+        email_box.pack(anchor="w")
+        tk.Label(
+            email_box,
+            text="Email ID: mmlpup73@gmail.com / omsilakari@gmail.com",
+            font=("Segoe UI", 10, "bold"),
+            fg="#1d4ed8",
+            bg="#eff6ff",
+        ).pack(anchor="w")
+
+        ttk.Separator(card, orient="horizontal").pack(fill=tk.X, pady=22)
+
+        bot_row = tk.Frame(card, bg="#ffffff")
+        bot_row.pack(fill=tk.X)
+
+        tk.Label(
+            bot_row,
+            text=f"{APP_NAME}\n{CREDIT_TEXT}",
+            font=("Segoe UI", 9, "bold"),
+            fg="#0f172a",
+            bg="#ffffff",
+            justify=tk.LEFT,
+        ).pack(side=tk.LEFT)
+
+        pu_sm = self._load_logo("punjabi_university_logo.png", target_h=54)
+        mml_sm = self._load_logo("mml_logo.png", target_h=64)
+        if mml_sm is not None:
+            tk.Label(bot_row, image=mml_sm, bg="#ffffff").pack(side=tk.RIGHT, padx=(12, 0))
+        if pu_sm is not None:
+            tk.Label(bot_row, image=pu_sm, bg="#ffffff").pack(side=tk.RIGHT)
+
+    # ------------------------------------------------------------------
     # LOGIC & CALLBACKS
     # ------------------------------------------------------------------
     def _init_model_bg(self) -> None:
@@ -468,7 +563,7 @@ class StandaloneEGFRApp(tk.Tk):
             self.after(0, lambda: messagebox.showerror("Model Initialization Error", str(exc)))
 
     def _on_model_ready(self) -> None:
-        self.status_var.set("✅ Ready | Offline CPU Inference Active (ChemBERTa-77M-MTR + Chiral ECFP4 + OECD AD)")
+        self.status_var.set(f"✅ {APP_NAME} Ready | Offline CPU Inference Active (New Chemical Entities + OECD AD)")
         self._populate_validation_table()
         self.run_single_prediction()
 
@@ -510,7 +605,7 @@ class StandaloneEGFRApp(tk.Tk):
             return
         smi = self.smiles_txt.get("1.0", tk.END).strip()
         if not smi:
-            messagebox.showwarning("Input Required", "Please enter a SMILES string.")
+            messagebox.showwarning("Input Required", "Please enter a New Chemical Entity SMILES string.")
             return
 
         res = self.predictor.predict_single(smi)
@@ -522,7 +617,6 @@ class StandaloneEGFRApp(tk.Tk):
         is_act = res["predicted_label"] == 1
         prob_pct = res["probability"] * 100.0
 
-        # Update Activity Banner
         bg_v = "#ecfdf5" if is_act else "#fef2f2"
         bd_v = "#10b981" if is_act else "#ef4444"
         fg_v = "#065f46" if is_act else "#991b1b"
@@ -536,7 +630,6 @@ class StandaloneEGFRApp(tk.Tk):
             bg=bg_v, fg=fg_v
         )
 
-        # Update AD Banner
         ad = res["applicability_domain"]
         ad_colors = {
             "high": ("#f0fdf4", "#22c55e", "#14532d"),
@@ -554,14 +647,12 @@ class StandaloneEGFRApp(tk.Tk):
             bg=bg_a, fg=fg_a
         )
 
-        # Update Consensus Tree
         for it in self.consensus_tree.get_children():
             self.consensus_tree.delete(it)
         for row in res["model_decisions"]:
             short_m = row["model"].replace(" (Primary)", "").replace(" (End-to-End Fine-Tuned LLM)", " Fine-Tuned").replace(" Structural Ensemble", "")
             self.consensus_tree.insert("", tk.END, values=(short_m, row["prediction"], f"{row['probability']*100:.1f}%", f"{row['cutoff']*100:.1f}%"))
 
-        # Update Physicochemical Profile
         p = res["profile"]
         motifs = ", ".join(p["detected_motifs"]) if p["detected_motifs"] else "None (Novel scaffold)"
         phys_str = (
@@ -574,7 +665,6 @@ class StandaloneEGFRApp(tk.Tk):
         )
         self.phys_lbl.configure(text=phys_str)
 
-        # Render High-DPI Explainability PNG & AD Plot
         mol = Chem.MolFromSmiles(res["canonical_smiles"])
         aw = np.array(res["atom_weights"], dtype=np.float32)
         png_exp = render_mol_png_bytes(mol, atom_weights=aw, width=430, height=270)
@@ -601,17 +691,18 @@ class StandaloneEGFRApp(tk.Tk):
         ad = d["applicability_domain"]
         p = d["profile"]
         save_path = filedialog.asksaveasfilename(
-            title="Save Single NCE Report",
+            title="Save New Chemical Entity Prediction Report",
             defaultextension=".txt",
-            initialfile="EGFR_C797S_NCE_Report.txt",
+            initialfile="EGFR_L858R_T790M_C797S_Pred_Report.txt",
             filetypes=[("Text Report", "*.txt")],
         )
         if not save_path:
             return
         report_lines = [
             "==========================================================================",
-            "EGFR-C797S NCE ACTIVITY & APPLICABILITY DOMAIN REPORT",
+            f"{APP_NAME} — NEW CHEMICAL ENTITY PREDICTION REPORT",
             CREDIT_TEXT,
+            CONTACT_SUMMARY,
             "==========================================================================",
             f"Input SMILES         : {d['input_smiles']}",
             f"Canonical SMILES     : {d['canonical_smiles']}",
@@ -633,7 +724,7 @@ class StandaloneEGFRApp(tk.Tk):
             "==========================================================================",
         ]
         Path(save_path).write_text("\n".join(report_lines), encoding="utf-8")
-        messagebox.showinfo("Saved", f"Saved NCE report to:\n{save_path}")
+        messagebox.showinfo("Saved", f"Saved report to:\n{save_path}")
 
     def run_sample_batch(self) -> None:
         sample_path = ROOT_DIR / "sample_nce_input.csv"
@@ -641,7 +732,7 @@ class StandaloneEGFRApp(tk.Tk):
             self._process_batch_df(pd.read_csv(sample_path))
 
     def run_csv_file_dialog(self) -> None:
-        fpath = filedialog.askopenfilename(title="Select NCE CSV File", filetypes=[("CSV Files", "*.csv")])
+        fpath = filedialog.askopenfilename(title="Select New Chemical Entities CSV File", filetypes=[("CSV Files", "*.csv")])
         if not fpath:
             return
         try:
@@ -664,10 +755,10 @@ class StandaloneEGFRApp(tk.Tk):
         for idx, row in df_in.head(1000).iterrows():
             sv = str(row[smi_col]).strip()
             if sv and sv.lower() != "nan":
-                cid = str(row[id_col]).strip() if id_col else f"NCE-{idx+1}"
+                cid = str(row[id_col]).strip() if id_col else f"Compound-{idx+1}"
                 items.append({"id": cid, "smiles": sv})
 
-        self.status_var.set(f"⏳ Screening {len(items)} NCEs on CPU...")
+        self.status_var.set(f"⏳ Screening {len(items)} New Chemical Entities on CPU...")
         self.update_idletasks()
 
         results = self.predictor.predict_batch(items)
@@ -683,8 +774,8 @@ class StandaloneEGFRApp(tk.Tk):
 
         n_act = int((self.batch_df["Predicted_Class"] == 1).sum())
         n_ad = int((self.batch_df["In_AD"] == True).sum())
-        self.batch_summary_var.set(f"Screened {len(self.batch_df)} NCEs  |  Active: {n_act}  |  Inside AD: {n_ad}")
-        self.status_var.set(f"✅ Batch screening complete ({len(self.batch_df)} NCEs evaluated).")
+        self.batch_summary_var.set(f"Screened {len(self.batch_df)} New Chemical Entities  |  Active: {n_act}  |  Inside AD: {n_ad}")
+        self.status_var.set(f"✅ Batch screening complete ({len(self.batch_df)} New Chemical Entities evaluated).")
 
     def save_batch_csv_dialog(self) -> None:
         if self.batch_df is None or self.batch_df.empty:
@@ -693,7 +784,7 @@ class StandaloneEGFRApp(tk.Tk):
         save_p = filedialog.asksaveasfilename(
             title="Export Batch Predictions with Applicability Domain",
             defaultextension=".csv",
-            initialfile="EGFR_C797S_Batch_Predictions_with_AD.csv",
+            initialfile="EGFR_L858R_T790M_C797S_Pred_New_Chemical_Entities.csv",
             filetypes=[("CSV File", "*.csv")],
         )
         if save_p:

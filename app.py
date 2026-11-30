@@ -26,9 +26,9 @@ FIG_DIR = ROOT_DIR / "reports" / "figures"
 ASSETS_DIR = ROOT_DIR / "assets"
 
 app = FastAPI(
-    title="EGFR C797S ChemBERTa-2 NCE Predictor | Punjabi University, Patiala",
-    description="Standalone CPU LLM-QSAR Tool developed by Mr. Arijit Bhattacharya and Dr. Om Silakari, Punjabi University, Patiala.",
-    version="1.0.0",
+    title="EGFR L858R/T790M/C797S-Pred | Punjabi University, Patiala",
+    description="Standalone CPU LLM-QSAR Application for New Chemical Entities developed by Mr. Arijit Bhattacharya and Dr. Om Silakari, Punjabi University, Patiala.",
+    version="1.1.0",
 )
 
 if FIG_DIR.exists():

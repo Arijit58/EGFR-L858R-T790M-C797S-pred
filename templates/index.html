@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EGFR C797S ChemBERTa-2 NCE Predictor</title>
+  <title>EGFR L858R/T790M/C797S-Pred | Punjabi University, Patiala</title>
   <!-- Optional JSME 2D Molecule Editor (gracefully degrades if offline) -->
   <script src="https://jsme-editor.github.io/dist/jsme/jsme.nocache.js" async></script>
   <style>
@@ -326,8 +326,8 @@
     <div class="header-inner">
       <img src="/assets/punjabi_university_logo.png" alt="Punjabi University Patiala" style="height:68px; width:auto; object-fit:contain;" />
       <div class="brand" style="text-align:center; flex:1 1 380px;">
-        <h1 style="color:#0f172a; font-size:1.45rem;">EGFR<sup>C797S</sup> NCE Activity &amp; Applicability Domain Studio</h1>
-        <p style="color:#475569; margin:3px 0 6px;">Hybrid Fine-Tuned ChemBERTa-2 Chemical Language Model &amp; Chirality-Aware QSAR Screening Suite</p>
+        <h1 style="color:#0f172a; font-size:1.55rem;">EGFR L858R/T790M/C797S-Pred</h1>
+        <p style="color:#475569; margin:3px 0 6px;">Hybrid Fine-Tuned ChemBERTa-2 Chemical Language Model &amp; Applicability Domain Tool for Screening New Chemical Entities</p>
         <div style="display:inline-block; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; font-size:0.8rem; font-weight:700; padding:4px 14px; border-radius:999px;">
           Developed by: Mr. Arijit Bhattacharya and Dr. Om Silakari, Department of Pharmaceutical Sciences and Drug Research, Punjabi University, Patiala, Punjab, India
         </div>
@@ -338,19 +338,20 @@
 
   <div class="container">
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('single', this)">1. Single NCE Predictor &amp; Explainability</button>
-      <button class="tab-btn" onclick="switchTab('batch', this)">2. Batch NCE Library Screening (CSV)</button>
+      <button class="tab-btn active" onclick="switchTab('single', this)">1. Single New Chemical Entity Prediction &amp; Explainability</button>
+      <button class="tab-btn" onclick="switchTab('batch', this)">2. Batch Screening of New Chemical Entities (CSV)</button>
       <button class="tab-btn" onclick="switchTab('validation', this)">3. Model Benchmark &amp; OECD Validation</button>
+      <button class="tab-btn" onclick="switchTab('contact', this)">4. Contact Details</button>
     </div>
 
-    <!-- TAB 1: SINGLE NCE -->
+    <!-- TAB 1: SINGLE NEW CHEMICAL ENTITY -->
     <div id="tab-single" class="tab-panel active">
       <div class="grid-main">
         <!-- Left Input Column -->
         <div>
           <div class="card">
             <h2>
-              <span>Input NCE Structure</span>
+              <span>Input New Chemical Entity Structure</span>
               <button class="btn btn-outline" type="button" onclick="useDrawnSmiles()">Use Drawn Structure &darr;</button>
             </h2>
             <div id="jsme_container">
@@ -358,23 +359,23 @@
             </div>
 
             <div style="margin-top: 14px;">
-              <label class="label" for="smilesInput">NCE SMILES String (Isomeric SMILES Supported)</label>
+              <label class="label" for="smilesInput">New Chemical Entity SMILES String (Isomeric SMILES Supported)</label>
               <textarea id="smilesInput" rows="3">CP(=O)(C)c1ccccc1Nc1nc(Nc2cc(C)c(N3CCC(N4CCN(C)CC4)CC3)cc2OC)ncc1Br</textarea>
             </div>
 
-            <span class="label" style="margin-top: 12px;">Quick EGFR C797S Benchmark &amp; SAR Cliff Presets</span>
+            <span class="label" style="margin-top: 12px;">Quick Benchmark &amp; SAR Cliff Presets</span>
             <div class="preset-grid">
-              <button class="preset-chip" onclick="loadPreset('CP(=O)(C)c1ccccc1Nc1nc(Nc2cc(C)c(N3CCC(N4CCN(C)CC4)CC3)cc2OC)ncc1Br')">Brigatinib-like P(=O)Me2 NCE [Active]</button>
-              <button class="preset-chip" onclick="loadPreset('C=CC(=O)Nc1cc(Nc2nccc(-c3cn(S(=O)(=O)CC)c4ccccc34)n2)cc2cnn(CCN(C)C)c12')">N-SO2Et Indole Rescue [C797S Active]</button>
-              <button class="preset-chip" onclick="loadPreset('C=CC(=O)Nc1cc(Nc2nccc(-c3cn(C)c4ccccc34)n2)cc2cnn(CCN(C)C)c12')">N-Me Indole Acrylamide [C797S Inactive]</button>
+              <button class="preset-chip" onclick="loadPreset('CP(=O)(C)c1ccccc1Nc1nc(Nc2cc(C)c(N3CCC(N4CCN(C)CC4)CC3)cc2OC)ncc1Br')">Brigatinib-like P(=O)Me2 Derivative [Active]</button>
+              <button class="preset-chip" onclick="loadPreset('C=CC(=O)Nc1cc(Nc2nccc(-c3cn(S(=O)(=O)CC)c4ccccc34)n2)cc2cnn(CCN(C)C)c12')">N-SO2Et Indole Rescue [Active]</button>
+              <button class="preset-chip" onclick="loadPreset('C=CC(=O)Nc1cc(Nc2nccc(-c3cn(C)c4ccccc34)n2)cc2cnn(CCN(C)C)c12')">N-Me Indole Acrylamide [Inactive]</button>
               <button class="preset-chip" onclick="loadPreset('C([C@H](C)NCc1c(nn(c1)c1nc(ncc1)Nc1c(cc(c(c1)C)N1CC[C@H](CC1)N1CCN(CC1)C)OC)c1ccccc1)O')">Chiral Cliff [C@H] Isomer [Active]</button>
               <button class="preset-chip" onclick="loadPreset('C([C@@H](C)NCc1c(nn(c1)c1nc(ncc1)Nc1c(cc(c(c1)C)N1CC[C@H](CC1)N1CCN(CC1)C)OC)c1ccccc1)O')">Chiral Cliff [C@@H] Isomer [Inactive]</button>
-              <button class="preset-chip" onclick="loadPreset('CCS(=O)(=O)Nc1nc(-c2ccc(F)cc2)c(-c2ccnc(Nc3ccc4n(CCN(C)C)ccc4c3)n2)s1')">Sulfonamide-Thiazole NCE [Active]</button>
+              <button class="preset-chip" onclick="loadPreset('CCS(=O)(=O)Nc1nc(-c2ccc(F)cc2)c(-c2ccnc(Nc3ccc4n(CCN(C)C)ccc4c3)n2)s1')">Sulfonamide-Thiazole Derivative [Active]</button>
             </div>
 
             <button class="btn btn-primary" id="predictBtn" onclick="runSinglePrediction()">
               <span class="spinner" id="singleSpinner"></span>
-              <span>Predict EGFR C797S Activity &amp; Explain</span>
+              <span>Predict Activity &amp; Applicability Domain</span>
             </button>
             <div id="errorBox" style="display:none; margin-top:10px; color:var(--coral); font-size:0.85rem; font-weight:600;"></div>
           </div>
@@ -385,9 +386,9 @@
           <div class="card" id="verdictCard">
             <div id="verdictBanner" class="verdict-banner verdict-active">
               <div>
-                <div style="font-size:0.78rem; text-transform:uppercase; font-weight:700; opacity:0.85;">Predicted EGFR C797S Phenotype</div>
+                <div style="font-size:0.78rem; text-transform:uppercase; font-weight:700; opacity:0.85;">Predicted EGFR L858R/T790M/C797S Phenotype</div>
                 <div class="verdict-title" id="predTitle">Ready to Screen</div>
-                <div style="font-size:0.83rem; margin-top:2px;" id="predSubtitle">Click "Predict EGFR C797S Activity" to evaluate NCE</div>
+                <div style="font-size:0.83rem; margin-top:2px;" id="predSubtitle">Click "Predict Activity &amp; Applicability Domain" to evaluate New Chemical Entity</div>
               </div>
               <div style="text-align:right;">
                 <div style="font-size:0.76rem; font-weight:700; opacity:0.85;">P(Active)</div>
@@ -458,10 +459,10 @@
             </div>
           </div>
 
-          <!-- NCE Drug-Likeness & Pharmacophore Motifs -->
+          <!-- New Chemical Entity Drug-Likeness & Pharmacophore Motifs -->
           <div class="card">
             <h2>
-              <span>NCE Physicochemical &amp; Medicinal Chemistry Profile</span>
+              <span>New Chemical Entity Physicochemical &amp; Medicinal Chemistry Profile</span>
               <span id="ruleBadges"></span>
             </h2>
             <div class="prop-grid" id="propGrid"></div>
@@ -473,7 +474,7 @@
 
           <!-- Nearest Training Analogs -->
           <div class="card">
-            <h2>Top-3 Nearest Experimental Analogs in EGFR C797S Training Set (SAR Context)</h2>
+            <h2>Top-3 Nearest Experimental Analogs in Training Set (SAR Context)</h2>
             <div class="analog-grid" id="analogGrid"></div>
           </div>
         </div>
@@ -484,7 +485,7 @@
     <div id="tab-batch" class="tab-panel">
       <div class="subgrid-2">
         <div class="card">
-          <h2>Option A: Upload CSV Library</h2>
+          <h2>Option A: Upload CSV Library of New Chemical Entities</h2>
           <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">Upload any <code>.csv</code> file containing a <code>SMILES</code> column (and optional <code>ID</code>/<code>No.</code>/<code>Name</code> column).</p>
           <input type="file" id="csvFileInput" accept=".csv" style="margin-bottom:14px; display:block;" />
           <button class="btn btn-primary" onclick="runCsvBatch()">Screen Uploaded CSV on CPU</button>
@@ -492,12 +493,12 @@
 
         <div class="card">
           <h2>
-            <span>Option B: Paste Multi-NCE List</span>
-            <button class="btn btn-outline" onclick="loadSampleBatch()">Load 6-NCE Demo Library</button>
+            <span>Option B: Paste List of New Chemical Entities</span>
+            <button class="btn btn-outline" onclick="loadSampleBatch()">Load 6-Compound Demo Library</button>
           </h2>
           <label class="label">Format: ID, SMILES (or one SMILES per line)</label>
-          <textarea id="batchText" rows="5" placeholder="NCE-01, CP(=O)(C)c1ccccc1Nc1nc(Nc2ccc(N3CCN(C)CC3)cc2OC)ncc1Cl&#10;NCE-02, C=CC(=O)Nc1cc(Nc2nccc(-c3cn(C)c4ccccc34)n2)c(OC)cc1N(C)CCN(C)C"></textarea>
-          <button class="btn btn-primary" style="margin-top:10px;" onclick="runTextBatch()">Screen Pasted NCEs</button>
+          <textarea id="batchText" rows="5" placeholder="Compound-01, CP(=O)(C)c1ccccc1Nc1nc(Nc2ccc(N3CCN(C)CC3)cc2OC)ncc1Cl&#10;Compound-02, C=CC(=O)Nc1cc(Nc2nccc(-c3cn(C)c4ccccc34)n2)c(OC)cc1N(C)CCN(C)C"></textarea>
+          <button class="btn btn-primary" style="margin-top:10px;" onclick="runTextBatch()">Screen Pasted New Chemical Entities</button>
         </div>
       </div>
 
@@ -592,6 +593,36 @@
         <div class="card">
           <h2>Fine-Tuned ChemBERTa-2 Latent Chemical Space</h2>
           <img class="fig-img" src="/figures/chemical_space_pca.png" alt="Chemical space PCA" />
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: CONTACT DETAILS -->
+    <div id="tab-contact" class="tab-panel">
+      <div class="card" style="border:2px solid #1e3a8a; padding:28px 32px;">
+        <div style="display:flex; align-items:center; gap:28px; flex-wrap:wrap;">
+          <img src="/assets/dr_om_silakari.jpg" alt="Dr. Om Silakari" style="width:190px; height:190px; border-radius:14px; object-fit:cover; border:3px solid #1e3a8a; box-shadow:0 4px 12px rgba(15,23,42,0.12);" />
+          <div style="flex:1 1 360px;">
+            <div style="font-size:0.8rem; font-weight:700; color:#4f46e5; text-transform:uppercase; letter-spacing:0.04em;">
+              Principal Investigator &amp; Corresponding Contact
+            </div>
+            <div style="font-size:1.55rem; font-weight:800; color:#0f172a; margin-top:4px;">
+              Dr. Om Silakari
+            </div>
+            <div style="font-size:1.05rem; font-weight:700; color:#1e3a8a; margin-top:2px;">
+              Professor
+            </div>
+            <div style="font-size:0.98rem; color:#334155; margin-top:6px; line-height:1.55;">
+              Department of Pharmaceutical Sciences and Drug Research,<br/>
+              Punjabi University, Patiala, Punjab, India
+            </div>
+            <div style="margin-top:12px; padding:10px 14px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; display:inline-block; font-size:0.95rem; color:#1e3a8a;">
+              <strong>Email ID:</strong>
+              <a href="mailto:mmlpup73@gmail.com" style="color:#1d4ed8; font-weight:700; text-decoration:none;">mmlpup73@gmail.com</a>
+              &nbsp;/&nbsp;
+              <a href="mailto:omsilakari@gmail.com" style="color:#1d4ed8; font-weight:700; text-decoration:none;">omsilakari@gmail.com</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -738,12 +769,12 @@
 
     function loadSampleBatch() {
       document.getElementById("batchText").value = [
-        "NCE-Brigatinib-Analog, CP(=O)(C)c1ccccc1Nc1nc(Nc2cc(CC)c(N3CCC(N4CCN(C)CC4)CC3)cc2OC)ncc1Br",
-        "NCE-SulfonylIndole-Rescue, C=CC(=O)Nc1cc(Nc2nccc(-c3cn(S(=O)(=O)CC)c4ccccc34)n2)cc2cnn(CCN(C)C)c12",
-        "Ctrl-NMeIndole-Inactive, C=CC(=O)Nc1cc(Nc2nccc(-c3cn(C)c4ccccc34)n2)cc2cnn(CCN(C)C)c12",
-        "Chiral-Isomer-Active, C([C@H](C)NCc1c(nn(c1)c1nc(ncc1)Nc1c(cc(c(c1)C)N1CC[C@H](CC1)N1CCN(CC1)C)OC)c1ccccc1)O",
-        "Chiral-Isomer-Inactive, C([C@@H](C)NCc1c(nn(c1)c1nc(ncc1)Nc1c(cc(c(c1)C)N1CC[C@H](CC1)N1CCN(CC1)C)OC)c1ccccc1)O",
-        "NCE-ThiazoleSulfonamide, CCS(=O)(=O)Nc1nc(-c2ccc(F)cc2)c(-c2ccnc(Nc3ccc(N4CCN(C)CC4)cc3OC)n2)s1"
+        "Compound-01-Brigatinib-Analog, CP(=O)(C)c1ccccc1Nc1nc(Nc2cc(CC)c(N3CCC(N4CCN(C)CC4)CC3)cc2OC)ncc1Br",
+        "Compound-02-SulfonylIndole-Rescue, C=CC(=O)Nc1cc(Nc2nccc(-c3cn(S(=O)(=O)CC)c4ccccc34)n2)cc2cnn(CCN(C)C)c12",
+        "Compound-03-NMeIndole-Inactive, C=CC(=O)Nc1cc(Nc2nccc(-c3cn(C)c4ccccc34)n2)cc2cnn(CCN(C)C)c12",
+        "Compound-04-Chiral-Active, C([C@H](C)NCc1c(nn(c1)c1nc(ncc1)Nc1c(cc(c(c1)C)N1CC[C@H](CC1)N1CCN(CC1)C)OC)c1ccccc1)O",
+        "Compound-05-Chiral-Inactive, C([C@@H](C)NCc1c(nn(c1)c1nc(ncc1)Nc1c(cc(c(c1)C)N1CC[C@H](CC1)N1CCN(CC1)C)OC)c1ccccc1)O",
+        "Compound-06-ThiazoleSulfonamide, CCS(=O)(=O)Nc1nc(-c2ccc(F)cc2)c(-c2ccnc(Nc3ccc(N4CCN(C)CC4)cc3OC)n2)s1"
       ].join("\n");
     }
 
@@ -755,7 +786,7 @@
           const idx = line.indexOf(",");
           return { id: line.slice(0, idx).trim(), smiles: line.slice(idx + 1).trim() };
         }
-        return { id: "NCE-" + (i + 1), smiles: line };
+        return { id: "Compound-" + (i + 1), smiles: line };
       });
       const resp = await fetch("/api/batch", {
         method: "POST",
@@ -783,9 +814,9 @@
       const card = document.getElementById("batchResultsCard");
       card.style.display = "block";
       const nAct = rows.filter(r => r.Predicted_Class === 1).length;
-      const nAd = rows.filter(r => r.AD_Status === "In-Domain").length;
+      const nAd = rows.filter(r => r.In_AD === true || String(r.AD_Status).startsWith("Inside")).length;
       document.getElementById("batchSummaryTitle").textContent =
-        `Screened ${rows.length} NCEs — ${nAct} Predicted Active (${((nAct / rows.length) * 100).toFixed(1)}%) | ${nAd} In-Domain`;
+        `Screened ${rows.length} New Chemical Entities — ${nAct} Predicted Active (${((nAct / rows.length) * 100).toFixed(1)}%) | ${nAd} Inside AD`;
 
       const tbody = document.querySelector("#batchTable tbody");
       tbody.innerHTML = rows.map(r => {
@@ -793,7 +824,7 @@
           return `<tr><td>${r.ID}</td><td colspan="11" style="color:var(--coral);">Invalid SMILES: ${r.Input_SMILES}</td></tr>`;
         }
         const badgeCls = r.Predicted_Class === 1 ? "badge-high" : "badge-low";
-        const adCls = r.AD_Status === "In-Domain" ? "badge-high" : (r.AD_Status === "Borderline" ? "badge-moderate" : "badge-low");
+        const adCls = String(r.AD_Status).includes("High") ? "badge-high" : (String(r.AD_Status).includes("Borderline") ? "badge-moderate" : "badge-low");
         return `<tr>
           <td><strong>${r.ID}</strong></td>
           <td><span class="badge ${badgeCls}">${r.Prediction}</span></td>
@@ -822,7 +853,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "EGFR_C797S_NCE_Predictions.csv";
+      a.download = "EGFR_L858R_T790M_C797S_Pred_New_Chemical_Entities.csv";
       a.click();
     }
 
@@ -830,8 +861,9 @@
       runSinglePrediction();
     });
   </script>
-  <footer style="background:#0f172a; color:#f8fafc; text-align:center; padding:14px 20px; font-size:0.85rem; font-weight:600; margin-top:24px;">
-    Developed by: Mr. Arijit Bhattacharya and Dr. Om Silakari, Department of Pharmaceutical Sciences and Drug Research, Punjabi University, Patiala, Punjab, India
+  <footer style="background:#0f172a; color:#f8fafc; text-align:center; padding:16px 22px; font-size:0.85rem; line-height:1.6; margin-top:24px;">
+    <div style="font-weight:700;">EGFR L858R/T790M/C797S-Pred &mdash; Developed by: Mr. Arijit Bhattacharya and Dr. Om Silakari, Department of Pharmaceutical Sciences and Drug Research, Punjabi University, Patiala, Punjab, India</div>
+    <div style="color:#cbd5e1; margin-top:4px;">Contact: Dr. Om Silakari, Professor, Department of Pharmaceutical Sciences and Drug Research, Punjabi University, Patiala, Punjab, India | Email ID: mmlpup73@gmail.com / omsilakari@gmail.com</div>
   </footer>
 </body>
 </html>
