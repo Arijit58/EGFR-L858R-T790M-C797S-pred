@@ -102,6 +102,9 @@ st.markdown(
         box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
         margin-top: 12px;
     }
+    .katex-mathml {
+        display: none !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -193,11 +196,13 @@ with st.sidebar:
     st.markdown(f"### 🧬 {APP_NAME}")
     st.caption("Predicts **Active (`1`) vs Inactive (`0`)** & **OECD Applicability Domain** for **New Chemical Entities**")
     st.markdown(
-        """
-        - **LLM Backbone:** `DeepChem/ChemBERTa-77M-MTR` (Fine-Tuned + 5× SMILES TTA)
-        - **Structural Fusion:** `2048-bit Chiral ECFP4` + RDKit 2D Descriptors
-        - **AD Criterion:** Top-5 Cosine Similarity ($D_{\\text{strict}} = 0.7618$, $Z \\le 2.0$) & Chiral Tanimoto
-        """
+        "\n".join(
+            [
+                "- **LLM Backbone:** `DeepChem/ChemBERTa-77M-MTR` (Fine-Tuned + 5× SMILES TTA)",
+                "- **Structural Fusion:** `2048-bit Chiral ECFP4` + RDKit 2D Descriptors",
+                r"- **AD Criterion:** Top-5 Cosine Similarity ($D_{\text{strict}} = 0.7618, \; Z \le 2.0$) & Chiral Tanimoto",
+            ]
+        )
     )
     if metrics_data and "external_test" in metrics_data:
         hyb_m = metrics_data["external_test"]["Hybrid ChemBERTa-2 + Chiral ECFP4"]
@@ -208,7 +213,7 @@ with st.sidebar:
         c3, c4 = st.columns(2)
         c3.metric("Sensitivity", f"{hyb_m['Sensitivity']*100:.1f}%")
         c4.metric("AD Coverage", f"{metrics_data['applicability_domain']['test_coverage_pct']}%")
-        st.caption(f"Y-Randomization $cR_p^2$ = **{metrics_data['y_randomization']['cRp2']}** (> 0.50 Pass)")
+        st.caption(rf"Y-Randomization $cR_p^2$ = **{metrics_data['y_randomization']['cRp2']}** (> 0.50 Pass)")
     st.divider()
     st.markdown("#### 📞 Contact Details")
     if PROF_PHOTO_B64:
@@ -219,14 +224,16 @@ with st.sidebar:
             unsafe_allow_html=True,
         )
     st.markdown(
-        """
-        **Dr. Om Silakari**  
-        *Professor*  
-        Department of Pharmaceutical Sciences and Drug Research,  
-        Punjabi University, Patiala, Punjab, India  
-        📧 `mmlpup73@gmail.com`  
-        📧 `omsilakari@gmail.com`
-        """
+        "\n".join(
+            [
+                "**Dr. Om Silakari**  ",
+                "*Professor*  ",
+                "Department of Pharmaceutical Sciences and Drug Research,  ",
+                "Punjabi University, Patiala, Punjab, India  ",
+                "📧 `mmlpup73@gmail.com`  ",
+                "📧 `omsilakari@gmail.com`",
+            ]
+        )
     )
 
 # Institutional Masthead with Both Official Logos
