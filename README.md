@@ -21,6 +21,6 @@
    ```powershell
    streamlit run streamlit_app.py
    ```
-   On **https://share.streamlit.io**, set **Main file path** to `streamlit_app.py`.
+   On **https://share.streamlit.io**, set **Main file path** to `streamlit_app.py`. Currently available at: https://egfr-l858r-t790m-c797s-pred.streamlit.app/
 3. **Offline Local Browser Studio:**
    Double-click `Launch_Local_Web_Studio.bat` (opens `http://127.0.0.1:8000`).
